@@ -54,17 +54,57 @@ export function setUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+const RETRYABLE_STATUSES = new Set([429, 503]);
+const MAX_GET_RETRIES = 3;
+
+function retryDelayMs(response: Response, attempt: number): number {
+  const retryAfter = Number(response.headers.get('Retry-After'));
+  if (Number.isFinite(retryAfter) && retryAfter > 0) {
+    return Math.min(retryAfter * 1000, 10_000);
+  }
+  return Math.min(800 * 2 ** attempt + Math.random() * 400, 10_000);
+}
+
+function wait(ms: number, signal?: AbortSignal | null): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(new DOMException('Aborted', 'AbortError'));
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(path, {
-      ...init,
-      credentials: 'same-origin',
-      headers: { Accept: 'application/json', ...init.headers },
-    });
-  } catch (cause) {
-    if (cause instanceof DOMException && cause.name === 'AbortError') throw cause; // caller cancelled on purpose
-    throw new ApiError(0, 'Network error. Check your connection and try again.');
+  const isGet = !init.method || init.method.toUpperCase() === 'GET';
+  const maxAttempts = isGet ? MAX_GET_RETRIES + 1 : 1;
+
+  let response!: Response;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    try {
+      response = await fetch(path, {
+        ...init,
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json', ...init.headers },
+      });
+    } catch (cause) {
+      if (cause instanceof DOMException && cause.name === 'AbortError') throw cause; // caller cancelled on purpose
+      throw new ApiError(0, 'Network error. Check your connection and try again.');
+    }
+
+    if (attempt < maxAttempts - 1 && RETRYABLE_STATUSES.has(response.status)) {
+      await wait(retryDelayMs(response, attempt), init.signal);
+      continue;
+    }
+    break;
   }
   const body = await parseBody(response);
   if (response.status === 401 && path.startsWith('/api/v1/admin/') && !path.startsWith('/api/v1/admin/auth/login')) {
