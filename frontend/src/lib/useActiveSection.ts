@@ -1,36 +1,70 @@
 import { useEffect, useState } from 'react';
 
-/** Tracks which section id is currently in the upper reading zone of the viewport. */
+/**
+ * Tracks which section id is currently active based on scroll position:
+ * - Returns null near the very top of the page (inside the Hero).
+ * - Highlights the last section when scrolled to the bottom of the document.
+ * - Otherwise highlights the last section whose top has crossed the upper 35% reading line.
+ */
 export function useActiveSection(ids: readonly string[], enabled = true): string | null {
   const [activeId, setActiveId] = useState<string | null>(null);
   const key = ids.join(',');
 
   useEffect(() => {
-    if (!enabled || !key || typeof IntersectionObserver === 'undefined') {
+    if (!enabled || !key || typeof window === 'undefined') {
       setActiveId(null);
       return;
     }
-    const elements = key
-      .split(',')
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return;
 
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
+    const sectionIds = key.split(',');
+    let frame = 0;
+
+    const compute = () => {
+      frame = 0;
+      const elements = sectionIds
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => el !== null);
+      if (elements.length === 0) {
+        setActiveId(null);
+        return;
+      }
+
+      if (window.scrollY < 120) {
+        setActiveId(null);
+        return;
+      }
+
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight > window.innerHeight && window.innerHeight + window.scrollY >= docHeight - 48) {
+        const last = elements[elements.length - 1];
+        setActiveId(last ? last.id : null);
+        return;
+      }
+
+      const triggerLine = window.innerHeight * 0.35;
+      let current: string | null = null;
+      for (const el of elements) {
+        if (el.getBoundingClientRect().top <= triggerLine) {
+          current = el.id;
+        } else {
+          break;
         }
-        const current = elements.find((el) => visible.has(el.id));
-        if (current) setActiveId(current.id);
-      },
-      { rootMargin: '-18% 0px -65% 0px', threshold: 0 },
-    );
+      }
+      setActiveId(current);
+    };
 
-    for (const el of elements) observer.observe(el);
-    return () => observer.disconnect();
+    const onScroll = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(compute);
+    };
+
+    compute();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [key, enabled]);
 
   return enabled ? activeId : null;
