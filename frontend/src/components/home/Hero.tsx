@@ -4,7 +4,6 @@ import { AsyncState } from '../ui/AsyncState';
 import { DevPlaceholder } from '../ui/DevPlaceholder';
 import { Icon } from '../ui/Icon';
 import { LinkButton } from '../ui/Button';
-import { Reveal } from '../ui/Reveal';
 import { Skeleton } from '../ui/Skeleton';
 import { PortraitCard } from './PortraitCard';
 
@@ -30,7 +29,7 @@ export function Hero() {
   const { profile } = useContent();
   return (
     <section id="top" aria-labelledby="hero-heading" className="bg-hero">
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 sm:px-8 md:pt-20 lg:grid-cols-12 lg:gap-8 lg:pb-32">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 sm:gap-14 sm:px-8 sm:pb-20 sm:pt-14 md:pt-20 lg:grid-cols-12 lg:gap-8 lg:pb-32">
         <div className="lg:col-span-7">
           <AsyncState
             loading={profile.loading}
@@ -42,11 +41,11 @@ export function Hero() {
             {profile.data ? <HeroText profile={profile.data} /> : null}
           </AsyncState>
         </div>
-        <div className="mx-auto w-full max-w-sm pr-3 lg:col-span-5 lg:mx-0 lg:max-w-none lg:translate-y-10">
+        <div className="mx-auto w-full max-w-xs pr-3 sm:max-w-sm lg:col-span-5 lg:mx-0 lg:max-w-none lg:translate-y-10">
           {profile.data ? (
-            <Reveal delay={0.15}>
-              <PortraitCard profile={profile.data} />
-            </Reveal>
+            <PortraitCard profile={profile.data} />
+          ) : profile.loading ? (
+            <Skeleton className="aspect-[4/5] w-full rounded-card" />
           ) : null}
         </div>
       </div>
@@ -59,9 +58,9 @@ function HeroText({ profile }: { profile: NonNullable<ReturnType<typeof useConte
   const [first = '', ...rest] = profile.fullName.split(' ');
   const cv = safeExternalUrl(profile.cvUrl) ?? (profile.cvUrl?.startsWith('/') ? profile.cvUrl : null);
   return (
-    <Reveal>
-      {status ? <p className="eyebrow mb-5">{status}</p> : null}
-      <h1 id="hero-heading" className="text-5xl leading-[1.06] font-semibold sm:text-6xl lg:text-7xl">
+    <div>
+      {status ? <p className="eyebrow mb-4 sm:mb-5">{status}</p> : null}
+      <h1 id="hero-heading" className="text-[2.75rem] leading-[1.06] font-semibold sm:text-6xl lg:text-7xl">
         <span className="block">{first}</span>{' '}
         {rest.length > 0 ? <span className="block text-accent-text">{rest.join(' ')}</span> : null}
       </h1>
@@ -75,8 +74,8 @@ function HeroText({ profile }: { profile: NonNullable<ReturnType<typeof useConte
           ))}
         </p>
       ) : null}
-      <p className="mt-6 max-w-xl text-lg text-muted md:text-xl">{profile.intro}</p>
-      <div className="mt-9 flex flex-wrap items-center gap-3">
+      <p className="mt-5 max-w-xl text-lg text-pretty text-muted sm:mt-6 md:text-xl">{profile.intro}</p>
+      <div className="mt-8 flex flex-wrap items-center gap-3 sm:mt-9">
         <LinkButton href="#projects">View Projects</LinkButton>
         <LinkButton href="#contact" variant="secondary">
           Contact Me
@@ -89,6 +88,6 @@ function HeroText({ profile }: { profile: NonNullable<ReturnType<typeof useConte
           <DevPlaceholder>upload your CV (PDF) in Admin → Profile to show “Download CV”</DevPlaceholder>
         )}
       </div>
-    </Reveal>
+    </div>
   );
 }

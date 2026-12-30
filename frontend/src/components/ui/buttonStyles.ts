@@ -6,7 +6,9 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-btn text-btn-fg hover:bg-btn-hover shadow-soft',
-  secondary: 'border border-field text-ink hover:bg-surface-2',
+  secondary:
+    'border border-field/75 bg-surface/70 text-ink hover:border-field hover:bg-surface-2 ' +
+    'dark:border-line dark:bg-surface dark:hover:border-field/70 dark:hover:bg-canvas/70',
   ghost: 'px-2 text-accent-text hover:underline underline-offset-4',
 };
 

@@ -80,4 +80,20 @@ describe('ProjectPage', () => {
     renderAt('alpha');
     expect(await screen.findByRole('link', { name: /All projects/ })).toHaveAttribute('href', '/#projects');
   });
+
+  it('opens a modal screenshot viewer when clicking a gallery image, cycles through images, and closes', async () => {
+    mockContentApis();
+    vi.spyOn(api, 'project').mockResolvedValue(projectDetail());
+    renderAt('alpha');
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Expand image 1 of 2' }));
+    const dialog = screen.getByRole('dialog', { name: 'Screenshot viewer' });
+    expect(within(dialog).getByText('1 / 2')).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Next screenshot' }));
+    expect(within(dialog).getByText('2 / 2')).toBeInTheDocument();
+
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close viewer' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

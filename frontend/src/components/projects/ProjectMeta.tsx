@@ -4,8 +4,8 @@ import { Badge } from '../ui/Badge';
 
 export function StatusBadge({ status }: { status: ProjectStatus }) {
   return (
-    <Badge tone={status === 'LIVE' ? 'accent' : 'outline'}>
-      {status === 'LIVE' ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" /> : null}
+    <Badge tone={status === 'LIVE' ? 'success' : 'outline'}>
+      {status === 'LIVE' ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" /> : null}
       {STATUS_LABELS[status] ?? status}
     </Badge>
   );

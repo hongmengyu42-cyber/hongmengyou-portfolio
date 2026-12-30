@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useContent, useVisibleSections } from '../../content/ContentProvider';
 import { initials } from '../../lib/format';
+import { useActiveSection } from '../../lib/useActiveSection';
 import { useTheme } from '../../theme/ThemeProvider';
 import { Icon } from '../ui/Icon';
 
 export function Header() {
   const { profile } = useContent();
   const sections = useVisibleSections();
+  const { pathname } = useLocation();
+  const activeId = useActiveSection(
+    sections.map((section) => section.id),
+    pathname === '/',
+  );
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
   const name = profile.data?.fullName ?? 'Portfolio';
@@ -19,12 +25,10 @@ export function Header() {
     return () => document.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  const linkClass = 'rounded-control px-3 py-2 text-[0.9375rem] font-medium text-muted transition-colors hover:text-ink';
-
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="flex items-center gap-3 font-semibold" aria-label={`${name}, home`}>
+        <Link to="/" className="inline-flex min-h-11 min-w-11 items-center gap-3 font-semibold" aria-label={`${name}, home`}>
           <span className="grid h-9 w-9 place-items-center rounded-control bg-btn font-mono text-sm text-btn-fg" aria-hidden="true">
             {initials(name)}
           </span>
@@ -32,11 +36,21 @@ export function Header() {
         </Link>
 
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
-          {sections.map((section) => (
-            <Link key={section.id} to={{ pathname: '/', hash: `#${section.id}` }} className={linkClass}>
-              {section.label}
-            </Link>
-          ))}
+          {sections.map((section) => {
+            const active = activeId === section.id;
+            return (
+              <Link
+                key={section.id}
+                to={{ pathname: '/', hash: `#${section.id}` }}
+                aria-current={active ? 'location' : undefined}
+                className={`inline-flex min-h-11 items-center rounded-control px-3 text-[0.9375rem] font-medium transition-colors ${
+                  active ? 'bg-surface-2 text-ink' : 'text-muted hover:bg-surface-2/60 hover:text-ink'
+                }`}
+              >
+                {section.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-1">
@@ -62,21 +76,38 @@ export function Header() {
       </div>
 
       {menuOpen ? (
-        <nav id="mobile-nav" aria-label="Primary mobile" className="border-t border-line bg-canvas md:hidden">
-          <ul className="mx-auto flex max-w-6xl flex-col px-5 py-3 sm:px-8">
-            {sections.map((section) => (
-              <li key={section.id}>
-                <Link
-                  to={{ pathname: '/', hash: `#${section.id}` }}
-                  onClick={() => setMenuOpen(false)}
-                  className="block rounded-control px-3 py-3 text-lg font-medium"
-                >
-                  {section.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMenuOpen(false)}
+            className="fixed inset-x-0 top-16 bottom-0 z-30 bg-black/30 md:hidden"
+          />
+          <nav
+            id="mobile-nav"
+            aria-label="Primary mobile"
+            className="absolute inset-x-0 top-full z-40 border-b border-line bg-canvas shadow-lift md:hidden"
+          >
+            <ul className="mx-auto flex max-w-6xl flex-col gap-0.5 px-5 py-3 sm:px-8">
+              {sections.map((section) => {
+                const active = activeId === section.id;
+                return (
+                  <li key={section.id}>
+                    <Link
+                      to={{ pathname: '/', hash: `#${section.id}` }}
+                      aria-current={active ? 'location' : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className={`block rounded-control px-3 py-3 text-lg font-medium transition-colors ${
+                        active ? 'bg-surface-2 text-ink' : 'text-ink hover:bg-surface-2/60'
+                      }`}
+                    >
+                      {section.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </>
       ) : null}
     </header>
   );

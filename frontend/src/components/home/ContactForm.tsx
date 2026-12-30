@@ -9,18 +9,23 @@ const FIELD_KEYS: Array<keyof ContactValues> = ['name', 'email', 'subject', 'mes
 type Status = 'idle' | 'submitting' | 'success';
 
 const inputClass =
-  'w-full rounded-control border border-field bg-surface px-4 py-3 text-ink placeholder:text-muted ' +
-  'aria-[invalid=true]:border-2 aria-[invalid=true]:border-accent-text';
+  'w-full rounded-control border border-field bg-surface px-4 py-3 text-ink transition-colors placeholder:text-muted/65 focus:border-accent ' +
+  'aria-[invalid=true]:border-2 aria-[invalid=true]:border-danger';
 
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
-        {label}
-      </label>
+      <div className="mb-1.5 flex items-center justify-between">
+        <label htmlFor={id} className="block text-sm font-medium">
+          {label}
+        </label>
+        <span aria-hidden="true" className="font-mono text-xs text-muted">
+          *
+        </span>
+      </div>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1.5 text-sm text-accent-text">
+        <p id={`${id}-error`} className="mt-1.5 text-sm font-medium text-danger">
           {error}
         </p>
       ) : null}
@@ -48,7 +53,9 @@ export function ContactForm() {
 
   const onChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = event.target;
-    setValues((current) => ({ ...current, [name]: value }));
+    const key = name as keyof ContactValues;
+    setValues((current) => ({ ...current, [key]: value }));
+    setErrors((current) => (current[key] ? { ...current, [key]: undefined } : current));
   };
 
   const props = (key: keyof ContactValues) => ({
@@ -57,6 +64,7 @@ export function ContactForm() {
     value: values[key],
     onChange,
     className: inputClass,
+    'aria-required': true as const,
     'aria-invalid': errors[key] ? (true as const) : undefined,
     'aria-describedby': errors[key] ? `contact-${key}-error` : undefined,
   });
@@ -106,7 +114,7 @@ export function ContactForm() {
   if (status === 'success') {
     return (
       <div role="status" className="card flex flex-col items-start gap-4 p-8">
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-accent-text">
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-2 text-success">
           <Icon name="check" />
         </span>
         <p className="text-xl font-semibold">Message sent. Thank you!</p>
@@ -122,17 +130,17 @@ export function ContactForm() {
     <form ref={formRef} onSubmit={onSubmit} noValidate className="card space-y-5 p-6 md:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
         <Field id="contact-name" label="Name" error={errors.name}>
-          <input {...props('name')} type="text" autoComplete="name" maxLength={100} />
+          <input {...props('name')} type="text" autoComplete="name" maxLength={100} placeholder="Your name" />
         </Field>
         <Field id="contact-email" label="Email" error={errors.email}>
-          <input {...props('email')} type="email" autoComplete="email" maxLength={254} />
+          <input {...props('email')} type="email" autoComplete="email" maxLength={254} placeholder="you@company.com" />
         </Field>
       </div>
       <Field id="contact-subject" label="Subject" error={errors.subject}>
-        <input {...props('subject')} type="text" maxLength={150} />
+        <input {...props('subject')} type="text" maxLength={150} placeholder="Role, internship, or project inquiry" />
       </Field>
       <Field id="contact-message" label="Message" error={errors.message}>
-        <textarea {...props('message')} rows={6} maxLength={5000} />
+        <textarea {...props('message')} rows={6} maxLength={5000} placeholder="Tell me about the role or project (at least 10 characters)…" />
         <p className="mt-1.5 text-right font-mono text-xs text-muted">{values.message.length} / 5000</p>
       </Field>
 
@@ -143,7 +151,7 @@ export function ContactForm() {
       </div>
 
       {formError ? (
-        <p role="alert" className="rounded-control border border-accent-text px-4 py-3 text-sm">
+        <p role="alert" className="rounded-control border border-danger/60 bg-danger/5 px-4 py-3 text-sm font-medium text-danger">
           {formError}
         </p>
       ) : null}

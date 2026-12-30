@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 
-type Tone = 'neutral' | 'accent' | 'outline';
+type Tone = 'neutral' | 'accent' | 'success' | 'outline';
 
 const TONES: Record<Tone, string> = {
   neutral: 'bg-surface-2 text-muted border border-line',
   accent: 'bg-surface-2 text-accent-text border border-line',
+  success: 'bg-surface-2 text-success border border-line',
   outline: 'border border-field text-muted',
 };
 

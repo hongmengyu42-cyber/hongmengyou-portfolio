@@ -4,7 +4,7 @@ import { DevPlaceholder } from '../ui/DevPlaceholder';
 import { Icon } from '../ui/Icon';
 
 const buttonItemClass =
-  'inline-flex min-h-11 items-center gap-2 rounded-control border border-field px-4 text-[0.9375rem] font-medium text-ink transition-colors hover:bg-surface-2';
+  'inline-flex min-h-11 items-center gap-2 rounded-control border border-field/75 bg-surface/70 px-4 text-[0.9375rem] font-medium text-ink transition-colors hover:border-field hover:bg-surface-2 dark:border-line dark:bg-surface dark:hover:border-field/70 dark:hover:bg-canvas/70';
 
 const inlineItemClass =
   'inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-muted transition-colors hover:text-ink';

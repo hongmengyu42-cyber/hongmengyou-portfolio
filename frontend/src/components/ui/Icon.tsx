@@ -2,6 +2,7 @@ import type { ReactNode, SVGProps } from 'react';
 
 export type IconName =
   | 'sun' | 'moon' | 'menu' | 'x' | 'arrow-up-right' | 'arrow-left' | 'download' | 'mail' | 'check'
+  | 'copy' | 'chevron-left' | 'chevron-right' | 'zoom-in'
   | 'github' | 'linkedin' | 'code' | 'server' | 'layout' | 'database' | 'terminal' | 'image'
   | 'plus' | 'trash' | 'edit' | 'arrow-up' | 'arrow-down' | 'log-out' | 'refresh' | 'upload';
 
@@ -15,6 +16,10 @@ const STROKE: Record<Exclude<IconName, 'github' | 'linkedin'>, ReactNode> = {
   download: <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />,
   mail: (<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
   check: <path d="M20 6 9 17l-5-5" />,
+  copy: (<><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></>),
+  'chevron-left': <path d="m15 18-6-6 6-6" />,
+  'chevron-right': <path d="m9 18 6-6-6-6" />,
+  'zoom-in': (<><circle cx="11" cy="11" r="7" /><path d="m21 21-4.35-4.35M11 8v6M8 11h6" /></>),
   code: <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />,
   server: (<><rect x="2" y="3" width="20" height="7" rx="2" /><rect x="2" y="14" width="20" height="7" rx="2" /><path d="M6 6.5h.01M6 17.5h.01" /></>),
   layout: (<><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18M9 21V9" /></>),

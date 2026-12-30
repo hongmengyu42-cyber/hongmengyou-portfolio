@@ -114,4 +114,17 @@ describe('ContactForm', () => {
     finish();
     expect(await screen.findByRole('status')).toBeInTheDocument();
   });
+
+  it('clears a field error immediately once the visitor starts editing that field', async () => {
+    vi.spyOn(api, 'submitContact').mockResolvedValue();
+    renderApp(<ContactForm />);
+
+    await submit();
+    expect(screen.getByText('Please enter your name.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true');
+
+    await userEvent.type(screen.getByLabelText('Name'), 'A');
+    expect(screen.queryByText('Please enter your name.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Name')).not.toHaveAttribute('aria-invalid');
+  });
 });

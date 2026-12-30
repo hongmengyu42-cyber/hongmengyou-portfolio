@@ -10,10 +10,10 @@ export function Reveal({ children, delay = 0, className = '' }: { children: Reac
     <LazyMotion features={domAnimation} strict>
       <m.div
         className={className}
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-60px' }}
-        transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+        viewport={{ once: true, amount: 0.05 }}
+        transition={{ duration: 0.32, delay: Math.min(delay, 0.12), ease: [0.22, 1, 0.36, 1] }}
       >
         {children}
       </m.div>

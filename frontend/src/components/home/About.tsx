@@ -10,7 +10,7 @@ function Block({ title, text }: { title: string; text: string }) {
   return (
     <div>
       <h3 className="mb-3 text-lg font-semibold">{title}</h3>
-      <div className="space-y-4 text-muted">
+      <div className="space-y-4 leading-relaxed text-pretty text-muted">
         {parts.map((part, index) => (
           <p key={index}>{part}</p>
         ))}
@@ -30,7 +30,7 @@ export function About() {
         {hasAboutContent(data) ? (
           <div className="grid gap-12 lg:grid-cols-12">
             {summary.length > 0 ? (
-              <div className="space-y-5 text-xl leading-relaxed lg:col-span-7">
+              <div className="max-w-[56ch] space-y-5 text-lg leading-relaxed text-pretty sm:text-xl lg:col-span-7">
                 {summary.map((part, index) => (
                   <p key={index}>{part}</p>
                 ))}

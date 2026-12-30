@@ -26,6 +26,8 @@
   --c-muted: #52606D;
   --c-accent-text: #2457CC;   /* derived: accent for small text on light */
   --c-on-accent: #FFFFFF;
+  --c-danger: #B91C1C;
+  --c-success: #15803D;
 
   /* Buttons */
   --c-btn-bg: #0B1B3A;
@@ -55,14 +57,16 @@
 
 .dark {
   --c-canvas: #0B1B3A;
-  --c-surface: #11264D;
-  --c-surface-2: #0E2143;
-  --c-line: #223A66;
+  --c-surface: #142D59;
+  --c-surface-2: #07132B;
+  --c-line: #274478;
   --c-input-border: #7A8DB0;
 
   --c-ink: #E8EDF7;
   --c-muted: #A9B8D0;
   --c-accent-text: #8AB0FF;   /* derived: accent for small text on navy */
+  --c-danger: #FCA5A5;
+  --c-success: #4ADE80;
 
   --c-btn-bg: #2F6FED;
   --c-btn-bg-hover: #2760D6;
