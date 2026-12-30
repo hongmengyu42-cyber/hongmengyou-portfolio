@@ -18,9 +18,9 @@ export function useActiveSection(ids: readonly string[], enabled = true): string
 
     const sectionIds = key.split(',');
     let frame = 0;
+    let scheduled = false;
 
     const compute = () => {
-      frame = 0;
       const elements = sectionIds
         .map((id) => document.getElementById(id))
         .filter((el): el is HTMLElement => el !== null);
@@ -54,14 +54,19 @@ export function useActiveSection(ids: readonly string[], enabled = true): string
     };
 
     const onScroll = () => {
-      if (frame === 0) frame = window.requestAnimationFrame(compute);
+      if (scheduled) return;
+      scheduled = true;
+      frame = window.requestAnimationFrame(() => {
+        scheduled = false;
+        compute();
+      });
     };
 
     compute();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
     return () => {
-      if (frame !== 0) window.cancelAnimationFrame(frame);
+      if (scheduled) window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
