@@ -53,6 +53,7 @@
     color: var(--c-ink);
     letter-spacing: -0.02em;
     line-height: 1.15;
+    text-wrap: balance;
   }
   /* One visible, high-contrast focus style everywhere. */
   :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {

@@ -3,16 +3,20 @@ import { externalLinkProps, safeExternalUrl } from '../../lib/safeUrl';
 import { DevPlaceholder } from '../ui/DevPlaceholder';
 import { Icon } from '../ui/Icon';
 
-const itemClass =
+const buttonItemClass =
   'inline-flex min-h-11 items-center gap-2 rounded-control border border-field px-4 text-[0.9375rem] font-medium text-ink transition-colors hover:bg-surface-2';
 
+const inlineItemClass =
+  'inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-medium text-muted transition-colors hover:text-ink';
+
 /** GitHub, LinkedIn and email, each shown only when the profile has a valid value for it. */
-export function SocialLinks({ profile }: { profile: Profile }) {
+export function SocialLinks({ profile, variant = 'buttons' }: { profile: Profile; variant?: 'buttons' | 'inline' }) {
   const github = safeExternalUrl(profile.githubUrl);
   const linkedin = safeExternalUrl(profile.linkedinUrl);
   const email = profile.publicEmail?.trim() || null;
+  const itemClass = variant === 'inline' ? inlineItemClass : buttonItemClass;
   return (
-    <ul className="flex flex-wrap gap-3">
+    <ul className={`flex flex-wrap ${variant === 'inline' ? 'gap-x-3 gap-y-1' : 'gap-3'}`}>
       {github ? (
         <li>
           <a href={github} className={itemClass} {...externalLinkProps}>

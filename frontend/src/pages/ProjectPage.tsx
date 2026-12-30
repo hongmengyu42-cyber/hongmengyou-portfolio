@@ -78,35 +78,45 @@ export function ProjectPage() {
 
             <Gallery images={data.images} />
 
-            <div className="mt-12 grid gap-10 lg:grid-cols-12">
-              <div className="space-y-4 lg:col-span-7">
-                <h2 className="text-2xl font-semibold">About this project</h2>
-                {paragraphs(data.description).map((part, index) => (
-                  <p key={index} className="text-lg">
-                    {part}
-                  </p>
-                ))}
-              </div>
-              <div className="space-y-6 lg:col-span-5">
-                <TextBlock title="The problem" text={data.problem} />
-                <TextBlock title="The solution" text={data.solution} />
-                {data.keyFeatures.length > 0 ? (
-                  <div className="card p-6">
-                    <h2 className="mb-3 text-xl font-semibold">Key features</h2>
-                    <ul className="space-y-2">
-                      {data.keyFeatures.map((feature) => (
-                        <li key={feature} className="flex gap-2 text-muted">
-                          <span className="mt-1 text-accent-text">
-                            <Icon name="check" size={18} />
-                          </span>
-                          {feature}
-                        </li>
+            {(() => {
+              const hasProblemOrSolution = paragraphs(data.problem).length > 0 || paragraphs(data.solution).length > 0;
+              return (
+                <>
+                  <div className="mt-12 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+                    <div className={`space-y-4 ${hasProblemOrSolution ? 'lg:sticky lg:top-24 lg:col-span-7' : 'lg:col-span-8'}`}>
+                      <h2 className="text-2xl font-semibold">About this project</h2>
+                      {paragraphs(data.description).map((part, index) => (
+                        <p key={index} className="text-lg leading-relaxed text-pretty">
+                          {part}
+                        </p>
                       ))}
-                    </ul>
+                    </div>
+                    {hasProblemOrSolution ? (
+                      <div className="space-y-6 lg:col-span-5">
+                        <TextBlock title="The problem" text={data.problem} />
+                        <TextBlock title="The solution" text={data.solution} />
+                      </div>
+                    ) : null}
                   </div>
-                ) : null}
-              </div>
-            </div>
+
+                  {data.keyFeatures.length > 0 ? (
+                    <div className="card mt-10 p-6 md:p-8">
+                      <h2 className="mb-4 text-xl font-semibold">Key features</h2>
+                      <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                        {data.keyFeatures.map((feature) => (
+                          <li key={feature} className="flex gap-2.5 text-muted">
+                            <span className="mt-1 shrink-0 text-accent-text">
+                              <Icon name="check" size={18} />
+                            </span>
+                            <span>{feature}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </>
+              );
+            })()}
           </article>
         ) : null}
       </AsyncState>

@@ -51,9 +51,8 @@ export function hasAboutContent(profile: Profile | null): boolean {
   return !!profile && [profile.background, profile.careerGoals, profile.professionalSummary].some((text) => text.trim() !== '');
 }
 
-/** Single source of truth for which sections exist, shared by the page body and the navigation. */
-export function useVisibleSections(): SectionLink[] {
-  const { profile, experience, education, certifications } = useContent();
+function computeVisibleSections(content: Content): SectionLink[] {
+  const { profile, experience, education, certifications } = content;
   const sections: SectionLink[] = [];
   if (hasAboutContent(profile.data) || (SHOW_PLACEHOLDERS && profile.data)) sections.push({ id: 'about', label: 'About' });
   sections.push({ id: 'skills', label: 'Skills' });
@@ -62,4 +61,17 @@ export function useVisibleSections(): SectionLink[] {
   if (listSectionVisible(education) || listSectionVisible(certifications)) sections.push({ id: 'education', label: 'Education' });
   sections.push({ id: 'contact', label: 'Contact' });
   return sections;
+}
+
+/** Single source of truth for which sections exist, shared by the page body and the navigation. */
+export function useVisibleSections(): SectionLink[] {
+  return computeVisibleSections(useContent());
+}
+
+/** Zero-based position of a visible section, or null when rendered standalone outside <ContentProvider>. */
+export function useSectionOrder(id: string): number | null {
+  const context = useContext(ContentContext);
+  if (!context) return null;
+  const index = computeVisibleSections(context).findIndex((section) => section.id === id);
+  return index >= 0 ? index : null;
 }

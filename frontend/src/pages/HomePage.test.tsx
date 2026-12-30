@@ -76,6 +76,17 @@ describe('HomePage', () => {
     expect(screen.getByRole('heading', { name: 'Let’s talk' })).toBeInTheDocument();
   });
 
+  it('numbers visible sections sequentially without gaps when optional sections are absent', async () => {
+    renderHome({ education, profile: { ...profile, professionalSummary: 'Summary.' } });
+    await screen.findByRole('heading', { name: 'B.Eng. IT' });
+
+    expect(screen.getByText('01 / About')).toBeInTheDocument();
+    expect(screen.getByText('02 / Skills')).toBeInTheDocument();
+    expect(screen.getByText('03 / Projects')).toBeInTheDocument();
+    expect(screen.getByText('04 / Education')).toBeInTheDocument();
+    expect(screen.getByText('05 / Contact')).toBeInTheDocument();
+  });
+
   it('shows experience, education and certifications once they exist', async () => {
     renderHome({ experience, education, certifications, profile: { ...profile, background: 'I studied IT.\n\nThen I built things.', careerGoals: 'Grow.', professionalSummary: 'Summary text.' } });
 

@@ -8,14 +8,14 @@ export function Gallery({ images }: { images: ProjectImageData[] }) {
   return (
     <div className="space-y-6">
       <figure className="overflow-hidden rounded-card border border-line bg-surface-2 shadow-soft">
-        <img src={first.url} alt={first.altText} width={first.width} height={first.height} loading="eager" decoding="async" fetchPriority="high" className="h-auto w-full" />
+        <img src={first.url} alt={first.altText} width={first.width} height={first.height} loading="eager" decoding="async" fetchPriority="high" className="h-auto w-full dark:brightness-[0.94] dark:contrast-[1.02]" />
       </figure>
       {rest.length > 0 ? (
         <ul className="grid gap-6 sm:grid-cols-2">
           {rest.map((image) => (
             <li key={image.id}>
               <figure className="overflow-hidden rounded-card border border-line bg-surface-2 shadow-soft">
-                <img src={image.url} alt={image.altText} width={image.width} height={image.height} loading="lazy" decoding="async" className="h-auto w-full" />
+                <img src={image.url} alt={image.altText} width={image.width} height={image.height} loading="lazy" decoding="async" className="h-auto w-full dark:brightness-[0.94] dark:contrast-[1.02]" />
               </figure>
             </li>
           ))}

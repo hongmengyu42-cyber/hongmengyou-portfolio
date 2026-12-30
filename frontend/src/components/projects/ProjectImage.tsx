@@ -36,7 +36,7 @@ export function ProjectImage({ image, projectName, priority = false, className =
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       {...(priority ? { fetchPriority: 'high' as const } : {})}
-      className={`h-full w-full object-cover ${className}`}
+      className={`h-full w-full object-cover dark:brightness-[0.93] dark:contrast-[1.02] group-hover:dark:brightness-100 ${className}`}
     />
   );
 }

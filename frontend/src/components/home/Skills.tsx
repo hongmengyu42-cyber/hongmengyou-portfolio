@@ -16,15 +16,6 @@ const ICONS: Record<SkillCategory, IconName> = {
   DEVOPS: 'terminal',
 };
 
-/** Backend gets the widest card: it is the strongest focus and holds the most skills. Asymmetric on purpose. */
-const SPAN: Record<SkillCategory, string> = {
-  LANGUAGES: 'lg:col-span-2',
-  BACKEND: 'lg:col-span-4',
-  FRONTEND: 'lg:col-span-2',
-  DATABASES: 'lg:col-span-2',
-  DEVOPS: 'lg:col-span-2',
-};
-
 export function Skills() {
   const { skills } = useContent();
   const groups = groupSkills(skills.data ?? []);
@@ -36,31 +27,31 @@ export function Skills() {
         onRetry={skills.reload}
         label="skills"
         skeleton={
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
-            <Skeleton className="h-40 lg:col-span-2" />
-            <Skeleton className="h-40 lg:col-span-4" />
-            <Skeleton className="h-40 lg:col-span-2" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-36" />
+            <Skeleton className="h-36" />
+            <Skeleton className="h-36" />
           </div>
         }
         isEmpty={groups.length === 0}
         empty={<DevPlaceholder>add skills in Admin → Skills</DevPlaceholder>}
       >
-        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-6">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map((group, index) => (
-            <li key={group.id} className={SPAN[group.id]}>
+            <li key={group.id} className={group.skills.length >= 6 ? 'sm:col-span-2' : ''}>
               <Reveal delay={index * 0.05} className="h-full">
-                <article className="card card-hover h-full p-6" aria-labelledby={`skills-${group.id}`}>
-                  <div className="mb-5 flex items-center gap-3">
-                    <span className="grid h-10 w-10 place-items-center rounded-control bg-surface-2 text-accent-text">
-                      <Icon name={ICONS[group.id]} />
+                <article className="card card-hover h-full p-5" aria-labelledby={`skills-${group.id}`}>
+                  <div className="mb-4 flex items-center gap-3">
+                    <span className="grid h-9 w-9 place-items-center rounded-control bg-surface-2 text-accent-text">
+                      <Icon name={ICONS[group.id]} size={18} />
                     </span>
-                    <h3 id={`skills-${group.id}`} className="text-lg font-semibold">
+                    <h3 id={`skills-${group.id}`} className="text-base font-semibold sm:text-lg">
                       {group.label}
                     </h3>
                   </div>
                   <ul className="flex flex-wrap gap-2">
                     {group.skills.map((skill) => (
-                      <li key={skill.id} className="rounded-control border border-line bg-surface-2 px-3 py-1.5 font-mono text-sm">
+                      <li key={skill.id} className="rounded-control border border-line bg-surface-2 px-3 py-1 font-mono text-sm">
                         {skill.name}
                       </li>
                     ))}

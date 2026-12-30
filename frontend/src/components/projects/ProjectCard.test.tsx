@@ -64,4 +64,12 @@ describe('ProjectCard', () => {
     expect(screen.getByText('API')).toBeInTheDocument();
     expect(within(screen.getByRole('list', { name: 'Technologies' })).getAllByRole('listitem')).toHaveLength(2);
   });
+
+  it('caps visible technology pills on standard cards and shows a +N more summary pill', () => {
+    const technologies = ['Java', 'Spring Boot', 'PostgreSQL', 'Docker', 'React', 'TypeScript', 'Redis'];
+    renderApp(<ProjectCard project={project({ technologies })} />);
+    const items = within(screen.getByRole('list', { name: 'Technologies' })).getAllByRole('listitem');
+    expect(items).toHaveLength(6); // 5 visible + "+2 more"
+    expect(screen.getByText('+2 more')).toHaveAttribute('title', 'TypeScript, Redis');
+  });
 });
